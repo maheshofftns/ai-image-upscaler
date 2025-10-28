@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Image Upscaler - Enhance Images with AI</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Hero Section -->
+    <header class="hero">
+        <div class="container">
+            <h1 class="hero-title">AI Image Upscaler</h1>
+            <p class="hero-tagline">Enhance your images with AI-powered super-resolution</p>
+            <p class="hero-description">Upload any image and let our AI technology increase its resolution while preserving quality. All processing happens in your browser for complete privacy.</p>
+        </div>
+    </header>
+
+    <!-- Main Application -->
+    <main class="container">
+        <!-- Upload Section -->
+        <section class="card upload-section" id="uploadSection">
+            <div class="card__body">
+                <h2>Upload Image</h2>
+                <div class="upload-area" id="uploadArea">
+                    <div class="upload-placeholder" id="uploadPlaceholder">
+                        <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="17 8 12 3 7 8"></polyline>
+                            <line x1="12" y1="3" x2="12" y2="15"></line>
+                        </svg>
+                        <p class="upload-text">Drag &amp; drop an image here</p>
+                        <p class="upload-subtext">or</p>
+                        <button class="btn btn--primary" id="browseBtn">Browse Files</button>
+                        <input type="file" id="fileInput" accept=".jpg,.jpeg,.png,.webp" hidden>
+                        <p class="upload-hint">Supported formats: JPG, PNG, WebP (Max: 2048x2048px)</p>
+                    </div>
+                    <div class="preview-area hidden" id="previewArea">
+                        <img id="previewImage" alt="Preview">
+                        <div class="image-info">
+                            <p id="imageInfo"></p>
+                            <button class="btn btn--secondary btn--sm" id="clearBtn">Clear</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Upscaling Options -->
+                <div class="options-section hidden" id="optionsSection">
+                    <h3>Enhancement Options</h3>
+                    <div class="scale-options">
+                        <label class="scale-option">
+                            <input type="radio" name="scale" value="2" checked>
+                            <div class="option-card">
+                                <strong>2x Enhancement</strong>
+                                <span>Double the resolution</span>
+                            </div>
+                        </label>
+                        <label class="scale-option">
+                            <input type="radio" name="scale" value="3">
+                            <div class="option-card">
+                                <strong>3x Enhancement</strong>
+                                <span>Triple the resolution</span>
+                            </div>
+                        </label>
+                        <label class="scale-option">
+                            <input type="radio" name="scale" value="4">
+                            <div class="option-card">
+                                <strong>4x Enhancement</strong>
+                                <span>Quadruple the resolution</span>
+                            </div>
+                        </label>
+                    </div>
+
+                    <!-- Additional Settings -->
+                    <div class="settings-grid">
+                        <div class="setting-group">
+                            <label for="sharpness" class="form-label">Sharpness: <span id="sharpnessValue">0</span></label>
+                            <input type="range" id="sharpness" min="-50" max="50" value="0" class="slider">
+                        </div>
+                        <div class="setting-group">
+                            <label for="contrast" class="form-label">Contrast: <span id="contrastValue">100</span>%</label>
+                            <input type="range" id="contrast" min="50" max="150" value="100" class="slider">
+                        </div>
+                    </div>
+
+                    <button class="btn btn--primary btn--full-width btn--lg" id="upscaleBtn">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="23 4 23 10 17 10"></polyline>
+                            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+                        </svg>
+                        Upscale Image
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Processing Section -->
+        <section class="card processing-section hidden" id="processingSection">
+            <div class="card__body">
+                <h2>Processing Image</h2>
+                <div class="progress-container">
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill"></div>
+                    </div>
+                    <p class="progress-text" id="progressText">Loading image...</p>
+                    <div class="spinner"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Results Section -->
+        <section class="card results-section hidden" id="resultsSection">
+            <div class="card__body">
+                <div class="results-header">
+                    <h2>Results</h2>
+                    <div class="results-actions">
+                        <button class="btn btn--secondary" id="newImageBtn">Upload New Image</button>
+                        <button class="btn btn--primary" id="downloadBtn">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                <polyline points="7 10 12 15 17 10"></polyline>
+                                <line x1="12" y1="15" x2="12" y2="3"></line>
+                            </svg>
+                            Download
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Comparison View -->
+                <div class="comparison-view">
+                    <div class="comparison-panel">
+                        <h3>Original</h3>
+                        <div class="image-container">
+                            <canvas id="originalCanvas"></canvas>
+                        </div>
+                        <p class="image-stats" id="originalStats"></p>
+                    </div>
+                    <div class="comparison-divider"></div>
+                    <div class="comparison-panel">
+                        <h3>Enhanced</h3>
+                        <div class="image-container">
+                            <canvas id="upscaledCanvas"></canvas>
+                        </div>
+                        <p class="image-stats" id="upscaledStats"></p>
+                    </div>
+                </div>
+
+                <!-- Zoom Controls -->
+                <div class="zoom-controls">
+                    <label for="zoomSlider" class="form-label">Zoom: <span id="zoomValue">100</span>%</label>
+                    <input type="range" id="zoomSlider" min="50" max="300" value="100" class="slider">
+                </div>
+
+                <!-- Export Options -->
+                <div class="export-options">
+                    <h3>Export Options</h3>
+                    <div class="export-format">
+                        <label>Format:</label>
+                        <select id="exportFormat" class="form-control">
+                            <option value="png">PNG (Lossless)</option>
+                            <option value="jpeg">JPEG (Smaller file)</option>
+                            <option value="webp">WebP (Modern)</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Error Section -->
+        <section class="card error-section hidden" id="errorSection">
+            <div class="card__body">
+                <div class="error-content">
+                    <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <line x1="12" y1="8" x2="12" y2="12"></line>
+                        <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                    </svg>
+                    <h2>Error</h2>
+                    <p id="errorMessage"></p>
+                    <button class="btn btn--primary" id="errorBackBtn">Go Back</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2025 AI Image Upscaler. All processing is done locally in your browser.</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs"></script>
+<script src="https://cdn.jsdelivr.net/npm/upscaler"></script>
+</body>
+</html>
